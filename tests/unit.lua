@@ -32,9 +32,9 @@ reset_rex()
 local rules = require("rex-resume-rules")
 local catalog = require("rex-resume-rules.catalog")
 
--- 1. All 31 rules load cleanly with dir and follow naming/schema invariants
+-- 1. All 32 rules load cleanly with dir and follow naming/schema invariants
 local all = rules.list()
-assert(#all == 31, "expected 31 rules, got " .. #all)
+assert(#all == 32, "expected 32 rules, got " .. #all)
 for _, def in ipairs(all) do
   assert(not def.name:find(".", 1, true), "rule name must not contain dot: " .. def.name)
   assert(def.mode == "detect" or def.mode == "osc7577", "invalid mode: " .. tostring(def.mode))
@@ -51,7 +51,7 @@ local st = rules.setup({ presets = "all", dir = "~/code", strict = true })
 assert(#st.skipped == 0)
 local count = 0
 for _ in pairs(recorded_sets) do count = count + 1 end
-assert(count == 31, "expected 31 rex.set calls, got " .. count)
+assert(count == 32, "expected 32 rex.set calls, got " .. count)
 assert(recorded_actions.resume_rules_inspect and recorded_actions.resume_rules_catalog)
 
 -- 3. setup() without dir skips dir-requiring rules safely

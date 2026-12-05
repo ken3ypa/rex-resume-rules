@@ -3,6 +3,7 @@ local M = {}
 local MODULE_PREFIX = "rex-resume-rules.rules."
 
 local RULE_NAMES = {
+  "agy",
   "bottom",
   "btop",
   "bun_dev",
@@ -37,6 +38,7 @@ local RULE_NAMES = {
 }
 
 local CATEGORIES = {
+  agents = "Coding agents not yet built into Rex (agy)",
   tui = "Interactive TUIs (lazygit, k9s, lazydocker, gh_dash, tig, yazi, lf, ncdu)",
   monitoring = "Process & log monitors (htop, btop, bottom, tail_log, docker_logs)",
   remote = "Remote shells (ssh, mosh)",

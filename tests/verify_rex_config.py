@@ -68,7 +68,7 @@ assert(#status.skipped == 0, "expected 0 skipped rules")
 
     cr = custom_rules(report)
     expected = {
-        "bottom", "btop", "bun_dev", "cargo_watch", "django_runserver",
+        "agy", "bottom", "btop", "bun_dev", "cargo_watch", "django_runserver",
         "docker_logs", "emacs", "gh_dash", "helix", "htop", "ipython", "irb",
         "k9s", "lazydocker", "lazygit", "lf", "mosh", "ncdu", "npm_dev",
         "nvim", "nvim_session", "pgcli", "pnpm_dev", "psql", "rails_server",
@@ -80,7 +80,7 @@ assert(#status.skipped == 0, "expected 0 skipped rules")
     assert {"resume_rules_inspect", "resume_rules_catalog"}.issubset(action_names), (
         f"Missing actions: {action_names}"
     )
-    print(f"[PASS] all 31 presets + 2 actions verified (0 diagnostics)")
+    print(f"[PASS] all 32 presets + 2 actions verified (0 diagnostics)")
 
 
 def test_presets_without_dir_skips_dir_required(rex_bin: str) -> None:
@@ -186,8 +186,8 @@ f:close()
             f"Rendered rules omitted: {verify_report['resume_rules_omitted']}"
         )
         cr = custom_rules(verify_report)
-        assert len(cr) == 34, f"Expected 31 rendered catalog rules + 3 drafts = 34, got {len(cr)}"
-        print("[PASS] all 31 rendered snippets + 3 process drafts validated via rex config check")
+        assert len(cr) == 35, f"Expected 32 rendered catalog rules + 3 drafts = 35, got {len(cr)}"
+        print("[PASS] all 32 rendered snippets + 3 process drafts validated via rex config check")
     finally:
         if os.path.exists(rendered_path):
             os.unlink(rendered_path)

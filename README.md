@@ -6,7 +6,7 @@ Rex ships built-in resume rules for 8 AI coding agents (`claude`, `codex`, `copi
 
 `rex-resume-rules` gives you:
 
-- **31 security-audited rules across 7 categories** — pure Lua 5.1, zero external dependencies, ready for [Amber](https://github.com/rawnly/amber), [lazy.rex](https://github.com/TaterDoge/lazy.rex), or plain `init.lua`.
+- **32 security-audited rules across 8 categories** — pure Lua 5.1, zero external dependencies, ready for [Amber](https://github.com/rawnly/amber), [lazy.rex](https://github.com/TaterDoge/lazy.rex), or plain `init.lua`.
 - **Safe-by-default threat model** — dangerous execution flags (`nvim -c`, `ssh -o`, `psql -c`, `emacs --eval`, `cargo watch -s`, `redis-cli --eval`, `sqlite3 -init`, etc.) and credential env vars (`PGPASSWORD`, `REDISCLI_AUTH`) are omitted by default, and file/dev-server/REPL rules require an explicit trusted `dir`.
 - **Command Palette inspector & rule generator** — inspect why the focused pane was blocked (`untrusted_reason`), see matching presets, or generate a conservative `rex.set("resume.trust.<tool>", ...)` draft from the live foreground process.
 
@@ -89,12 +89,17 @@ By default (`actions = true`), `setup()` registers two actions in Rex's Command 
    - Explains why a pane is trusted or blocked (`no_rule`, `flag_not_listed`, `wrapped`, `dir_not_allowed`, `program_differs`, etc.).
    - Detects matching presets in `rex-resume-rules` and lets you copy either a preset rule or a conservative draft `rex.set(...)` snippet from the running foreground process.
 2. **`Resume Rules: Browse Catalog…`** (`resume_rules_catalog`)
-   - Lists all 31 rules with status (`enabled` vs available), mode (`detect` vs `osc7577`), and security notes.
+   - Lists all 32 rules with status (`enabled` vs available), mode (`detect` vs `osc7577`), and security notes.
    - Copies either the standalone `rex.set(...)` call or the `enable = { ... }` entry to your clipboard (with a single-line input fallback when no clipboard CLI is available).
 
 ---
 
-## Rule Catalog (31 rules)
+## Rule Catalog (32 rules)
+
+### `agents`
+| Rule | Mode | Requires `dir` | Notes |
+| --- | --- | --- | --- |
+| `agy` | `osc7577` | No | Antigravity CLI session restore; drops one-shot flags and refuses `-p`/`--print`/`--prompt` |
 
 ### `tui`
 | Rule | Mode | Requires `dir` | Notes |
@@ -166,7 +171,7 @@ require("rex-resume-rules").setup({
   dir = "~/code",
 
   -- Category presets to enable: "all" or a list of category names
-  -- ("tui", "monitoring", "remote", "editors", "dev", "db", "repl").
+  -- ("agents", "tui", "monitoring", "remote", "editors", "dev", "db", "repl").
   presets = { "tui", "monitoring" },
 
   -- Individual rules to enable in addition to `presets`.
