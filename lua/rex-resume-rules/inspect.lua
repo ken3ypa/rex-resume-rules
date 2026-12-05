@@ -77,15 +77,20 @@ local function inspect_pane(get_state)
   local rec_res, _ = rex.block.call(TERMINAL, "program_resume_records", {})
   local pwd_res, _ = rex.block.call(TERMINAL, "pwd", {})
 
+  local fg = type(proc) == "table" and proc.foreground or nil
+  local records = (type(rec_res) == "table" and type(rec_res.records) == "table") and rec_res.records or {}
+
   local cwd = nil
-  if type(pwd_res) == "table" then
+  if type(fg) == "table" and type(fg.cwd) == "string" and fg.cwd ~= "" then
+    cwd = fg.cwd
+  elseif type(proc) == "table" and type(proc.child) == "table" and type(proc.child.cwd) == "string" and proc.child.cwd ~= "" then
+    cwd = proc.child.cwd
+  elseif type(pwd_res) == "table" then
     cwd = normalize_pwd(pwd_res.pwd or pwd_res.path)
   elseif type(pwd_res) == "string" then
     cwd = normalize_pwd(pwd_res)
   end
 
-  local fg = type(proc) == "table" and proc.foreground or nil
-  local records = (type(rec_res) == "table" and type(rec_res.records) == "table") and rec_res.records or {}
   local state = get_state()
 
   local items = {}
@@ -164,10 +169,27 @@ local function inspect_pane(get_state)
     end
   end
 
-  -- Offer draft rule generation from live foreground process
+  -- Offer draft rule generation from live foreground process (plus reported argv if present)
   local draft_name, draft_rule, draft_warnings
   if fg then
-    draft_name, draft_rule, draft_warnings = render.draft_from_process(fg, cwd)
+    local fg_with_argv = {
+      argv0 = fg.argv0,
+      name = fg.name,
+      pid = fg.pid,
+      argv = fg.argv,
+    }
+    if (not fg_with_argv.argv or #fg_with_argv.argv == 0) and #records > 0 then
+      for i = 1, #records do
+        local r = records[i]
+        if type(r.command) == "table" and #r.command > 0 then
+          if not r.owner or not fg.pid or r.owner.pid == fg.pid then
+            fg_with_argv.argv = r.command
+            break
+          end
+        end
+      end
+    end
+    draft_name, draft_rule, draft_warnings = render.draft_from_process(fg_with_argv, cwd)
     items[#items + 1] = {
       id = "generate_draft",
       title = "Generate & copy draft rule: resume.trust." .. draft_name,
@@ -294,6 +316,9 @@ function M.register_actions(get_state)
   rex.action({
     name = "resume_rules_inspect",
     title = "Resume Rules: Inspect Focused Pane",
+    category = "Resume Rules",
+    description = "Inspect why the focused pane's program is trusted or blocked for Program Resume and generate a draft rule",
+    keywords = "resume trust osc7577 inspect untrusted rule",
     run = function()
       inspect_pane(get_state)
     end,
@@ -302,6 +327,9 @@ function M.register_actions(get_state)
   rex.action({
     name = "resume_rules_catalog",
     title = "Resume Rules: Browse Catalog…",
+    category = "Resume Rules",
+    description = "Browse all curated resume.trust rules and copy ready-to-use Lua snippets",
+    keywords = "resume trust catalog rules osc7577 presets",
     run = function()
       browse_catalog(get_state)
     end,
