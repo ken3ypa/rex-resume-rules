@@ -12,6 +12,10 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
 <p>
+  <strong>English</strong> | <a href="README.ja.md">日本語</a>
+</p>
+
+<p>
   <a href="#why-rex-resume-rules">Why</a> ·
   <a href="#command-palette--cli-actions">Actions</a> ·
   <a href="#safe-by-default-security-model">Security</a> ·
