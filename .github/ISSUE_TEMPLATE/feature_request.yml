@@ -1,0 +1,25 @@
+name: New rule / Feature request
+description: Request a new curated resume.trust rule or workflow feature
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: tool
+    attributes:
+      label: Program or feature
+      description: Which CLI/TUI tool (or inspector workflow) would you like supported?
+    validations:
+      required: true
+  - type: textarea
+    id: invocation
+    attributes:
+      label: Typical launch command & safe flags
+      placeholder: |
+        Example: `stern my-app -n prod --tail 100`
+        Flags that should be kept vs omitted (security considerations)
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Additional context
+      description: Does the tool emit OSC 7577, rewrite argv0, or accept file paths that should be restricted with `rex.match.under(dir)`?

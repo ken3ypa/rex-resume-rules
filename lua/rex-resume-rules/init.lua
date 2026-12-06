@@ -245,6 +245,14 @@ function M.setup(opts, _ctx)
     end)
   end
 
+  if type(opts.keybindings) == "table" and type(rex.bind) == "function" then
+    for action_name, key_seq in pairs(opts.keybindings) do
+      if type(action_name) == "string" and type(key_seq) == "string" and key_seq ~= "" then
+        rex.bind(key_seq, action_name)
+      end
+    end
+  end
+
   return M.status()
 end
 

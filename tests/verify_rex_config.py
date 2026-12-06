@@ -68,19 +68,26 @@ assert(#status.skipped == 0, "expected 0 skipped rules")
 
     cr = custom_rules(report)
     expected = {
-        "agy", "bottom", "btop", "bun_dev", "cargo_watch", "django_runserver",
-        "docker_logs", "emacs", "gh_dash", "helix", "htop", "ipython", "irb",
-        "k9s", "lazydocker", "lazygit", "lf", "mosh", "ncdu", "npm_dev",
-        "nvim", "nvim_session", "pgcli", "pnpm_dev", "psql", "rails_server",
-        "redis_cli", "sqlite3", "ssh", "tail_log", "tig", "yazi",
+        "agy", "air", "bottom", "btop", "bun_dev", "cargo_watch", "django_runserver",
+        "docker_logs", "emacs", "gh_dash", "gh_run_watch", "gitui", "harlequin",
+        "helix", "htop", "ipython", "irb", "k9s", "kubectl_logs", "lazydocker",
+        "lazygit", "lf", "lnav", "mongosh", "mosh", "mycli", "mysql", "ncdu",
+        "next_dev", "npm_dev", "nvim", "nvim_session", "pgcli", "pnpm_dev",
+        "posting", "psql", "rails_server", "redis_cli", "sqlite3", "ssh",
+        "stern", "tail_log", "tig", "uvicorn", "vim", "vite", "wrangler_dev", "yazi",
     }
     assert set(cr.keys()) == expected, f"Rule mismatch: got {sorted(cr.keys())}"
 
     action_names = {a["name"] for a in report["actions"]}
-    assert {"resume_rules_inspect", "resume_rules_catalog"}.issubset(action_names), (
+    assert {
+        "resume_rules_audit",
+        "resume_rules_inspect",
+        "resume_rules_suggest",
+        "resume_rules_catalog",
+    }.issubset(action_names), (
         f"Missing actions: {action_names}"
     )
-    print(f"[PASS] all 32 presets + 2 actions verified (0 diagnostics)")
+    print(f"[PASS] all 48 presets + 4 actions verified (0 diagnostics)")
 
 
 def test_presets_without_dir_skips_dir_required(rex_bin: str) -> None:
@@ -94,14 +101,14 @@ assert(status.enabled.lazygit == true)
 assert(status.enabled.k9s == true)
 assert(status.enabled.tig == nil)
 assert(status.enabled.tail_log == nil)
-assert(#status.skipped == 1 and status.skipped[1].name == "tail_log")
+assert(#status.skipped == 4)
 """
     report = run_check(rex_bin, src)
     assert report["diagnostics"] == [], f"Unexpected diagnostics: {report['diagnostics']}"
     cr = custom_rules(report)
     assert set(cr.keys()) == {
-        "bottom", "btop", "docker_logs", "gh_dash", "htop",
-        "k9s", "lazydocker", "lazygit", "lf", "ncdu", "yazi",
+        "bottom", "btop", "docker_logs", "gh_dash", "gh_run_watch", "gitui", "htop",
+        "k9s", "kubectl_logs", "lazydocker", "lazygit", "lf", "ncdu", "stern", "yazi",
     }
     print("[PASS] category presets + disable + safe skip for missing dir")
 
@@ -186,8 +193,8 @@ f:close()
             f"Rendered rules omitted: {verify_report['resume_rules_omitted']}"
         )
         cr = custom_rules(verify_report)
-        assert len(cr) == 35, f"Expected 32 rendered catalog rules + 3 drafts = 35, got {len(cr)}"
-        print("[PASS] all 32 rendered snippets + 3 process drafts validated via rex config check")
+        assert len(cr) == 51, f"Expected 48 rendered catalog rules + 3 drafts = 51, got {len(cr)}"
+        print("[PASS] all 48 rendered snippets + 3 process drafts validated via rex config check")
     finally:
         if os.path.exists(rendered_path):
             os.unlink(rendered_path)
@@ -266,7 +273,7 @@ local ok, err = pcall(function()
       end,
     },
     exec = function(argv, opts)
-      if argv[1] == "pbcopy" then
+      if argv[1] == "/usr/bin/pbcopy" or argv[1] == "pbcopy" then
         copied_text = opts and opts.stdin
         return { ok = true, code = 0, stdout = "", stderr = "", timed_out = false }
       end
