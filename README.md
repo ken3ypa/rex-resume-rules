@@ -2,9 +2,7 @@
 
 # rex-resume-rules
 
-**Curated, security-audited [Program Resume (`resume.trust`)](https://www.superlogical.com/rex/docs/customize/resume-rules) rule packs & workspace recovery auditor for the [Rex](https://www.superlogical.com/rex) terminal workspace.**
-
-*48 audited rules · Pure Lua 5.1 · Zero dependencies · Workspace Audit & Setup Wizard · CI-enforced security invariants*
+Security-audited [Program Resume (`resume.trust`)](https://www.superlogical.com/rex/docs/customize/resume-rules) rule packs and a workspace recovery auditor for [Rex](https://www.superlogical.com/rex).
 
 [![CI](https://img.shields.io/github/actions/workflow/status/ken3ypa/rex-resume-rules/ci.yml?branch=main&style=for-the-badge&label=CI)](https://github.com/ken3ypa/rex-resume-rules/actions/workflows/ci.yml)
 [![Rules: 48](https://img.shields.io/badge/Rules-48-2563EB?style=for-the-badge)](#rule-catalog-48-rules)
@@ -12,76 +10,63 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
 <p>
-  <strong>English</strong> | <a href="README.ja.md">日本語</a>
-</p>
-
-<p>
-  <a href="#why-rex-resume-rules">Why</a> ·
-  <a href="#command-palette--cli-actions">Actions</a> ·
-  <a href="#safe-by-default-security-model">Security</a> ·
+  <a href="#why">Why</a> ·
+  <a href="#actions">Actions</a> ·
+  <a href="#security-model">Security</a> ·
   <a href="#install">Install</a> ·
   <a href="#rule-catalog-48-rules">Catalog</a> ·
   <a href="#configuration">Config</a> ·
   <a href="CHANGELOG.md">Changelog</a>
 </p>
 
-<img src="assets/demo.gif" alt="rex-resume-rules workflow demo: Audit All Panes, Inspect Blocked/Untracked Pane, Suggest Setup wizard, and 48-rule catalog" width="900" />
+<img src="assets/demo.gif" alt="rex-resume-rules demo showing Audit All Panes, blocked pane inspection, Suggest Setup, and the 48-rule catalog" width="900" />
 
-<sub><i>Demo: Audit All Panes across sessions → Copy audited preset or draft rule → Auto-detect tools with Suggest Setup → Zero-warning rex config check</i></sub>
+<sub><i>Auditing all open panes across sessions, copying a preset or draft rule, generating a config with Suggest Setup, and validating with rex config check.</i></sub>
 
 </div>
 
----
+## Why
 
-## Why `rex-resume-rules`?
+Rex includes built-in Program Resume rules for 8 coding agents (`claude`, `codex`, `copilot`, `crush`, `gemini`, `opencode`, `pi`, `vibe`). For any other CLI, TUI, dev server, database shell, or log watcher, you have to write `resume.trust.<tool>` rules by hand, including flag allowlists, `detect = true`, and `run` overrides for processes whose `argv0` differs from their launch command (such as `npm run dev` or macOS `Python`).
 
-Rex ships built-in Program Resume rules for 8 AI coding agents (`claude`, `codex`, `copilot`, `crush`, `gemini`, `opencode`, `pi`, `vibe`). Every other CLI, TUI, dev server, database shell, or log watcher requires hand-writing `resume.trust.<tool>` flag allowlists, `detect = true` rules, and `run` overrides for processes whose `argv0` differs from their launch command (such as `npm run dev` or macOS `Python`).
+`rex-resume-rules` ships 48 pure Lua 5.1 rules across 8 categories with no external dependencies. You can enable whole categories, individual tools, or per-rule overrides through [Amber](https://github.com/rawnly/amber), [lazy.rex](https://github.com/TaterDoge/lazy.rex), or a manual `init.lua` setup.
 
-`rex-resume-rules` turns Program Resume from manual trial-and-error into a one-line setup:
+It also adds two workspace helpers inside Rex. `Audit All Panes` scans every open session and pane to show which processes will survive a server restart (`TRUSTED`), which ones are blocked (with their `untrusted_reason`), and which untracked panes match an available preset. `Suggest Setup` inspects running panes and installed CLI tools in `PATH`, then builds a `setup()` or Amber config snippet for your machine.
 
-- **48 security-audited rules across 8 categories** — ready for [Amber](https://github.com/rawnly/amber), [lazy.rex](https://github.com/TaterDoge/lazy.rex), or plain `init.lua`.
-- **Workspace-wide recovery audit** — scan every open Rex session and pane to see what will survive a server restart (`TRUSTED`), what is blocked (`untrusted_reason`), and which untracked panes already have a matching preset.
-- **Automatic setup wizard** — detect running pane tools and installed CLI binaries in `PATH` to generate a tailored `setup()` or Amber snippet in seconds.
-- **CI-enforced safe-by-default rules** — every commit tests all 48 rules against both Lua 5.1 security invariants and the real `rex config check --json` validator.
+Every commit runs all 48 rules against Lua 5.1 security invariant tests and the real `rex config check --json` validator in CI.
 
----
+## Actions
 
-## Command Palette & CLI Actions
+When `actions = true` (the default), `setup()` registers 4 actions under `Resume Rules` in Rex's Command Palette (`Cmd+Shift+P`). In submenus, press `Esc` to go back.
 
-By default (`actions = true`), `setup()` registers 4 actions under **`Resume Rules`** in Rex's Command Palette (`Cmd+Shift+P`):
-
-| Action | Name | What it does |
+| Action | Name | Description |
 | --- | --- | --- |
-| **Resume Rules: Audit All Panes…** | `resume_rules_audit` | Scans **every Rex session & pane**, classifying each as `BLOCKED`, `UNTRACKED` (with matching preset hints), `TRUSTED`, or `IDLE`. Jump to any pane, inspect `untrusted_reason`, copy a preset, or generate a draft rule (`Esc` goes back). |
-| **Resume Rules: Inspect Focused Pane** | `resume_rules_inspect` | Queries `process`, `program_resume_records`, and `pwd` on the focused pane, explains any `untrusted_reason`, and copies either a matching preset or a conservative draft `rex.set(...)` rule. |
-| **Resume Rules: Suggest Setup…** | `resume_rules_suggest` | Detects tools currently running in Rex panes and installed in `PATH`, then generates a ready-to-paste `require("rex-resume-rules").setup({ ... })` or Amber spec. |
-| **Resume Rules: Browse Catalog…** | `resume_rules_catalog` | Fuzzy-searches all 48 rules with enabled/mode status and security notes; copies standalone `rex.set(...)` or `enable` entries (`Esc` returns to catalog). |
+| **Resume Rules: Audit All Panes…** | `resume_rules_audit` | Scans every Rex session and pane and groups them into `BLOCKED`, `UNTRACKED` (with matching preset hints), `TRUSTED`, and `IDLE`. You can jump to any pane, read `untrusted_reason`, copy a matching preset, or generate a draft rule. |
+| **Resume Rules: Inspect Focused Pane** | `resume_rules_inspect` | Reads `process`, `program_resume_records`, and `pwd` for the focused pane, explains any `untrusted_reason`, and copies either a matching preset or a conservative draft `rex.set(...)` rule. |
+| **Resume Rules: Suggest Setup…** | `resume_rules_suggest` | Checks tools running in Rex panes and binaries in `PATH`, then copies a `require("rex-resume-rules").setup({ ... })` block or Amber plugin spec. |
+| **Resume Rules: Browse Catalog…** | `resume_rules_catalog` | Fuzzy-searches all 48 rules with their enabled status, resume mode, and security notes, and copies a standalone `rex.set(...)` block or `enable` entry. |
 
-### Non-Interactive CLI Usage (`rex do`)
+### CLI usage (`rex do`)
 
 ```sh
-rex do resume_rules_audit json=true      # JSON recovery readiness report across all sessions
-rex do resume_rules_suggest json=true    # JSON list of detected tools + generated setup() snippet
+rex do resume_rules_audit json=true      # JSON recovery report across all sessions
+rex do resume_rules_suggest json=true    # JSON list of detected tools and generated setup() snippet
 ```
 
----
+## Security model
 
-## Safe-by-Default Security Model
+`resume.trust.*` tells Rex which programs may be re-executed automatically after a server restart. Every built-in rule follows four invariants checked automatically in [`tests/unit.lua`](tests/unit.lua):
 
-`resume.trust.*` tells Rex which programs are safe to re-execute automatically after a restart. Every rule in `rex-resume-rules` follows strict invariants enforced automatically in [`tests/unit.lua`](tests/unit.lua):
-
-- **No arbitrary code execution flags kept by default**: omits `nvim`/`vim -c`/`--cmd`/`-S`/`-u`, `ssh -o` (`ProxyCommand`), `mosh --ssh`, `emacs --eval`/`-l`, `psql -c`/`-f`, `mysql`/`mycli -e`, `mongosh --eval`/`-f`, `redis-cli --eval`, `sqlite3 -cmd`/`-init`, `cargo watch -s`/`-x`, `lnav -c`/`-f`, `irb -e`, `ipython -c`.
-- **No secret/credential environment variables or password flags**: omits `PGPASSWORD`, `MYSQL_PWD`, `REDISCLI_AUTH`, `mysql -p`, `redis-cli -a`/`--pass`, `mongosh --password`.
-- **Explicit `dir` trust boundary**: rules that accept file paths (`rex.match.under(dir)`) or launch project dev servers/REPLs set `requires_dir = true` and are safely skipped if you omit `dir`.
-- **Read-only subcommand pinning**: `docker_logs`, `kubectl_logs`, `gh_dash`, and `gh_run_watch` match only their read-only subcommands—never `exec`, `run`, `apply`, or `delete`.
-
----
+- Arbitrary code execution flags are omitted by default: `nvim`/`vim -c`/`--cmd`/`-S`/`-u`, `ssh -o` (`ProxyCommand`), `mosh --ssh`, `emacs --eval`/`-l`, `psql -c`/`-f`, `mysql`/`mycli -e`, `mongosh --eval`/`-f`, `redis-cli --eval`, `sqlite3 -cmd`/`-init`, `cargo watch -s`/`-x`, `lnav -c`/`-f`, `irb -e`, and `ipython -c`.
+- Credential environment variables and password flags are omitted by default: `PGPASSWORD`, `MYSQL_PWD`, `REDISCLI_AUTH`, `mysql -p`, `redis-cli -a`/`--pass`, and `mongosh --password`.
+- Rules that accept file paths (`rex.match.under(dir)`) or launch project dev servers and REPLs set `requires_dir = true`. If you omit `dir`, those rules are skipped.
+- `docker_logs`, `kubectl_logs`, `gh_dash`, and `gh_run_watch` match only their read-only subcommands, never `exec`, `run`, `apply`, or `delete`.
 
 ## Install
 
-### With a Coding Agent (Claude Code / Codex / Antigravity)
+### With a coding agent (Claude Code, Codex, Antigravity)
 
-Paste this into your agent:
+Paste this prompt into your agent:
 
 ```text
 Install ken3ypa/rex-resume-rules in my Rex config (~/.config/rex/init.lua).
@@ -114,7 +99,7 @@ amber.setup({
 })
 ```
 
-Then install and reload:
+Install the plugin:
 
 ```sh
 amber install ken3ypa/rex-resume-rules
@@ -158,16 +143,14 @@ require("rex-resume-rules").setup({
 })
 ```
 
-Validate and reload:
+Check the config and reload Rex:
 
 ```sh
 rex config check
 rex config reload
 ```
 
----
-
-## Rule Catalog (48 rules)
+## Rule catalog (48 rules)
 
 ### `agents` (1)
 | Rule | Mode | Requires `dir` | Notes |
@@ -178,7 +161,7 @@ rex config reload
 | Rule | Mode | Requires `dir` | Notes |
 | --- | --- | --- | --- |
 | `lazygit` | `detect` | No | Keeps `--filter`, `--screen-mode`, `--debug`; omits `--use-config-file` / `--git-dir` |
-| `gitui` | `detect` | No | Fast Rust Git TUI; keeps `--watcher`, `--logging`; omits custom config/theme paths |
+| `gitui` | `detect` | No | Rust Git TUI; keeps `--watcher`, `--logging`; omits custom config/theme paths |
 | `k9s` | `detect` | No | Keeps `KUBECONFIG`, `--context`, `-n`/`--namespace`, `-A`, `--readonly`, `-c` |
 | `lazydocker` | `detect` | No | Keeps `DOCKER_HOST` / `DOCKER_CONTEXT` and `--debug`; omits `-f` |
 | `gh_dash` | `detect` | No | Matches `gh dash` only; omits `--config` |
@@ -211,7 +194,7 @@ rex config reload
 ### `editors` (5)
 | Rule | Mode | Requires `dir` | Notes |
 | --- | --- | --- | --- |
-| `nvim_session` | `osc7577` | No | Trusts `nvim -S` strictly under `session_dir` (default `~/.local/state/nvim/sessions`); pairs with `nvim-osc7577` |
+| `nvim_session` | `osc7577` | No | Trusts `nvim -S` only under `session_dir` (default `~/.local/state/nvim/sessions`); pairs with `nvim-osc7577` |
 | `nvim` | `detect` | **Yes** | File args restricted to `rex.match.under(dir)`; omits `-c`, `--cmd`, `-S`, `-u`, `-l` |
 | `vim` | `detect` | **Yes** | File args restricted to `rex.match.under(dir)`; omits `-c`, `--cmd`, `-S`, `-u`, `-s` |
 | `helix` | `detect` | **Yes** | File args restricted to `rex.match.under(dir)`; supports `binary = "helix"` |
@@ -246,10 +229,8 @@ rex config reload
 ### `repl` (2)
 | Rule | Mode | Requires `dir` | Notes |
 | --- | --- | --- | --- |
-| `ipython` | `detect` | **Yes** | Clean interactive REPL in `dir`; omits `-c`, `-m`, `-i` |
-| `irb` | `detect` | **Yes** | Clean interactive Ruby REPL in `dir`; omits `-e`, `-r`, `-I` |
-
----
+| `ipython` | `detect` | **Yes** | Interactive Python REPL in `dir`; omits `-c`, `-m`, `-i` |
+| `irb` | `detect` | **Yes** | Interactive Ruby REPL in `dir`; omits `-e`, `-r`, `-I` |
 
 ## Configuration
 
@@ -291,11 +272,9 @@ require("rex-resume-rules").setup({
 })
 ```
 
----
+## Development and verification
 
-## Development & Verification
-
-Tests validate every rule, security invariant, override, and generated Lua snippet both in standalone Lua 5.1 and directly against the real `rex config check --json` binary:
+Tests check every rule, security invariant, override, and generated Lua snippet in standalone Lua 5.1 and against the real `rex config check --json` binary:
 
 ```sh
 ./tests/run.sh
@@ -303,12 +282,12 @@ Tests validate every rule, security invariant, override, and generated Lua snipp
 REX_BIN=/path/to/rex ./tests/run.sh
 ```
 
-An agent skill for automated installation and workspace auditing is bundled at [`skills/rex-resume-rules/SKILL.md`](skills/rex-resume-rules/SKILL.md).
+An agent skill for installation and workspace auditing is included at [`skills/rex-resume-rules/SKILL.md`](skills/rex-resume-rules/SKILL.md).
 
-## Contributing & Security
+## Contributing and security
 
-- Contributions and new curated rules are welcome — see [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
-- To report a rule security issue privately, see [SECURITY.md](SECURITY.md).
+- Pull requests and new rule proposals are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) and [CHANGELOG.md](CHANGELOG.md).
+- Report rule security issues privately using the instructions in [SECURITY.md](SECURITY.md).
 
 ## License
 
