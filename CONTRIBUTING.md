@@ -1,6 +1,6 @@
 # Contributing to `rex-resume-rules`
 
-Contributions and new curated rules are very welcome!
+Contributions and new rules are welcome.
 
 ## Adding a Rule
 

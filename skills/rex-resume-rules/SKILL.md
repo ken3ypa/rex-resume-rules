@@ -1,6 +1,6 @@
 ---
 name: rex-resume-rules
-description: Install, configure, audit, and troubleshoot rex-resume-rules (curated Program Resume / resume.trust rule packs) for the Rex terminal workspace.
+description: Install, configure, audit, and troubleshoot rex-resume-rules (Program Resume / resume.trust rule packs) for the Rex terminal workspace.
 ---
 
 # rex-resume-rules

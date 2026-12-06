@@ -969,7 +969,7 @@ function M.register_actions(get_state)
     name = "resume_rules_catalog",
     title = "Resume Rules: Browse Catalog…",
     category = "Resume Rules",
-    description = "Browse all curated resume.trust rules and copy ready-to-use Lua snippets",
+    description = "Browse all built-in resume.trust rules and copy Lua snippets",
     keywords = "resume trust catalog rules osc7577 presets",
     run = function()
       browse_catalog(get_state)

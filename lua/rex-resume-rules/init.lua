@@ -193,7 +193,7 @@ function M.status()
   }
 end
 
----Configure and register curated `resume.trust.*` rules in Rex's `init.lua`.
+---Configure and register built-in `resume.trust.*` rules in Rex's `init.lua`.
 ---Compatible with Amber, lazy.rex, and plain `require("rex-resume-rules")`.
 ---@param opts? table
 ---@param _ctx? AmberPluginContext
